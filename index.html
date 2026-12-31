@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>2027 — Sócbel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=Quicksand:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-fallback: #fff5f8;
+      --card: rgba(255, 250, 252, 0.82);
+      --border: rgba(244, 178, 200, 0.58);
+      --text: #5a3444;
+      --muted: #8c5c70;
+      --accent: #d96b94;
+      --pill-bg: rgba(255, 232, 240, 0.94);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Quicksand', system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background: var(--bg-fallback);
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Nền ảnh phụ trong trẻo, làm mờ nhẹ */
+    .bg-photo {
+      position: fixed;
+      inset: -24px;
+      background: url('nen.jpeg') center / cover no-repeat;
+      filter: blur(16px) brightness(1.08) saturate(0.88);
+      transform: scale(1.06);
+      z-index: -2;
+      pointer-events: none;
+    }
+
+    .bg-veil {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.86), transparent 52%),
+        radial-gradient(circle at 85% 20%, rgba(255, 214, 228, 0.72), transparent 55%),
+        linear-gradient(180deg, rgba(255, 244, 248, 0.78) 0%, rgba(253, 232, 240, 0.86) 100%);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* Frame ren trắng bao quanh bên ngoài */
+    .lace-frame {
+      position: relative;
+      max-width: 1040px;
+      margin: 18px auto 110px;
+      padding: 22px;
+      border-radius: 36px;
+      background: rgba(255, 255, 255, 0.42);
+      box-shadow: 0 20px 50px rgba(226, 146, 176, 0.22);
+    }
+
+    .lace-frame::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 36px;
+      padding: 12px;
+      background:
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.95) 0 8px, transparent 8px 16px) top / 100% 12px no-repeat,
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.95) 0 8px, transparent 8px 16px) bottom / 100% 12px no-repeat,
+        repeating-linear-gradient(180deg, rgba(255,255,255,0.95) 0 8px, transparent 8px 16px) left / 12px 100% no-repeat,
+        repeating-linear-gradient(180deg, rgba(255,255,255,0.95) 0 8px, transparent 8px 16px) right / 12px 100% no-repeat;
+      -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      filter: drop-shadow(0 0 6px rgba(242, 178, 200, 0.55));
+    }
+
+    .lace-scallops {
+      position: fixed;
+      inset: 8px;
+      border-radius: 30px;
+      border: 6px dashed rgba(255, 255, 255, 0.92);
+      outline: 2px solid rgba(246, 194, 212, 0.55);
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 14px 6px 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 28px;
+      padding: 28px 22px;
+      box-shadow: 0 18px 42px rgba(226, 146, 176, 0.22);
+    }
+
+    #quizSection {
+      max-width: 520px;
+      margin: 32px auto;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .center { text-align: center; }
+
+    h1 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-weight: 600;
+      font-style: italic;
+      font-size: clamp(32px, 8vw, 44px);
+      line-height: 1.15;
+      margin: 0;
+      text-align: center;
+      color: #6b3b50;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: var(--muted);
+      font-size: 15px;
+      margin: 10px 0 22px;
+    }
+
+    .options {
+      display: grid;
+      gap: 12px;
+    }
+
+    .opt-btn {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.78);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .opt-btn:active { transform: scale(0.98); }
+    .opt-btn:hover {
+      background: rgba(255, 214, 229, 0.76);
+      border-color: #e89ab8;
+    }
+
+    .feedback {
+      min-height: 26px;
+      text-align: center;
+      margin-top: 14px;
+      font-size: 14.5px;
+      color: #b84c76;
+      font-weight: 600;
+    }
+
+    .hidden { display: none; }
+
+    /* Bố cục 2 cột: Lời chúc trái - Cuộn phim phải */
+    .split-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.08fr;
+      gap: 18px;
+      align-items: start;
+      animation: fadeUp 0.65s ease both;
+    }
+
+    .letter-col {
+      position: sticky;
+      top: 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 26px;
+      padding: 24px 20px 22px;
+      box-shadow: 0 18px 42px rgba(226, 146, 176, 0.22);
+    }
+
+    .letter-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .squirrel-badge {
+      flex: 0 0 auto;
+      width: 68px;
+      height: 68px;
+      margin-top: -6px;
+      margin-right: -4px;
+      filter: drop-shadow(0 6px 12px rgba(186, 112, 138, 0.22));
+    }
+
+    .letter-sign {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(21px, 4.6vw, 29px);
+      line-height: 1.25;
+      color: #c75782;
+      margin-bottom: 12px;
+    }
+
+    .letter-text {
+      font-size: clamp(13.5px, 3.3vw, 16px);
+      line-height: 1.82;
+      color: var(--text);
+      margin: 0;
+    }
+
+    /* Cuộn phim dọc hồng pastel trong trẻo */
+    .film-col {
+      position: relative;
+      background: rgba(255, 236, 243, 0.88);
+      border-radius: 20px;
+      padding: 16px 24px;
+      border: 1px solid rgba(242, 174, 198, 0.65);
+      box-shadow: 0 16px 38px rgba(226, 146, 176, 0.24);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .film-col::before,
+    .film-col::after {
+      content: '';
+      position: absolute;
+      top: 12px;
+      bottom: 12px;
+      width: 9px;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.96) 0px,
+        rgba(255, 255, 255, 0.96) 11px,
+        transparent 11px,
+        transparent 23px
+      );
+      border-radius: 4px;
+      box-shadow: inset 0 0 0 1px rgba(235, 162, 188, 0.35);
+      pointer-events: none;
+    }
+
+    .film-col::before { left: 7px; }
+    .film-col::after { right: 7px; }
+
+    .film-frame {
+      margin: 0;
+      background: #fff9fb;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(242, 182, 204, 0.55);
+      box-shadow: 0 8px 20px rgba(226, 146, 176, 0.14);
+    }
+
+    .film-frame img {
+      width: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    .film-caption {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 13.5px;
+      color: var(--muted);
+      text-align: center;
+      padding: 6px 8px;
+      letter-spacing: 0.04em;
+    }
+
+    #musicBtn {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 999;
+      padding: 11px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--pill-bg);
+      color: #6b3b50;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 24px rgba(226, 146, 176, 0.28);
+      cursor: pointer;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 480px) {
+      .lace-frame { margin: 10px 8px 100px; padding: 12px; border-radius: 26px; }
+      .lace-scallops { inset: 4px; border-radius: 22px; border-width: 4px; }
+      .wrap { padding: 10px 2px; }
+      .split-layout { gap: 10px; }
+      .letter-col { padding: 16px 12px; border-radius: 20px; top: 12px; }
+      .squirrel-badge { width: 52px; height: 52px; }
+      .film-col { padding: 12px 18px; gap: 12px; border-radius: 16px; }
+      .film-col::before, .film-col::after { width: 7px; }
+      .film-col::before { left: 5px; }
+      .film-col::after { right: 5px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="lace-scallops" aria-hidden="true"></div>
+  <div class="bg-photo" aria-hidden="true"></div>
+  <div class="bg-veil" aria-hidden="true"></div>
+
+  <div class="lace-frame">
+    <main class="wrap">
+      <section class="card" id="quizSection">
+        <div class="eyebrow center">2027 · Dành riêng cho Sócbel</div>
+        <h1>Ai yêu ai nhiều hơn</h1>
+        <p class="subtitle">Chọn đúng một đáp án để mở thư năm mới nhé</p>
+
+        <div class="options">
+          <button class="opt-btn" type="button" onclick="checkAnswer('wrong')">Sóc béo</button>
+          <button class="opt-btn" type="button" onclick="checkAnswer('wrong')">Hinh cute</button>
+          <button class="opt-btn" type="button" onclick="checkAnswer('right')">Cả hai tụi mình</button>
+        </div>
+        <div class="feedback" id="feedback"></div>
+      </section>
+
+      <section class="split-layout hidden" id="letterSection">
+        <!-- Cột trái: Lời chúc cố định khi cuộn + chú sóc cắn hạt dẻ -->
+        <article class="letter-col">
+          <div class="letter-header">
+            <div>
+              <div class="eyebrow">Happy New Year 2027</div>
+              <div class="letter-sign">Thương mến, Chris bel (sign Sócbel)</div>
+            </div>
+            <svg class="squirrel-badge" viewBox="0 0 96 96" fill="none" aria-label="Chú sóc nhỏ cắn hạt dẻ">
+              <!-- Đuôi sóc -->
+              <path d="M22 66C8 60 6 38 20 27C31 18 42 29 36 44C45 43 49 54 43 65" fill="#e59c78" stroke="#8a4b38" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M18 56C14 48 18 36 26 32" stroke="#fce2d4" stroke-width="3" stroke-linecap="round"/>
+              <!-- Thân & đầu -->
+              <ellipse cx="48" cy="63" rx="16" ry="18" fill="#d4835e" stroke="#8a4b38" stroke-width="2.4"/>
+              <ellipse cx="51" cy="66" rx="10" ry="12" fill="#ffe7dc"/>
+              <circle cx="56" cy="40" r="15" fill="#d4835e" stroke="#8a4b38" stroke-width="2.4"/>
+              <!-- Tai sóc -->
+              <ellipse cx="46" cy="26" rx="4.5" ry="7.5" transform="rotate(-18 46 26)" fill="#d4835e" stroke="#8a4b38" stroke-width="2.2"/>
+              <ellipse cx="64" cy="27" rx="4.5" ry="7.5" transform="rotate(20 64 27)" fill="#d4835e" stroke="#8a4b38" stroke-width="2.2"/>
+              <!-- Má hồng & mắt -->
+              <circle cx="51" cy="41" r="2.6" fill="#4a2722"/>
+              <circle cx="65" cy="41" r="2.6" fill="#4a2722"/>
+              <circle cx="52" cy="40" r="0.9" fill="#fff"/>
+              <circle cx="66" cy="40" r="0.9" fill="#fff"/>
+              <ellipse cx="47" cy="46" rx="3.4" ry="2" fill="#f7a8be" opacity="0.8"/>
+              <ellipse cx="69" cy="46" rx="3.4" ry="2" fill="#f7a8be" opacity="0.8"/>
+              <!-- Tay ôm hạt dẻ -->
+              <circle cx="50" cy="57" r="4.5" fill="#c7724d" stroke="#8a4b38" stroke-width="2"/>
+              <circle cx="65" cy="57" r="4.5" fill="#c7724d" stroke="#8a4b38" stroke-width="2"/>
+              <!-- Hạt dẻ -->
+              <path d="M58 45C64 45 68 50 67 56C66 61 61 64 57 63C53 62 51 57 52 52C53 48 55 45 58 45Z" fill="#7c4734" stroke="#4d281c" stroke-width="2"/>
+              <path d="M53 49C57 47 63 47 67 50" stroke="#a66952" stroke-width="2.4" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <p class="letter-text">
+            Cảm ơn yêu dấu đã kiên nhẫn yêu thương và chăm sóc iem Hinh trong một năm vừa qua. Iem Hinh muốn chúc yêu năm mới 2027 có thêm nhiều yêu thương và hạnh phúc, tự tin hơn và thành công hơn nữa. Yêu nhé?
+          </p>
+        </article>
+
+        <!-- Cột phải: Cuộn phim 10 ảnh kéo xuống -->
+        <div class="film-col" aria-label="Cuộn phim 10 kỷ niệm">
+          <figure class="film-frame">
+            <img src="anh1.jpeg" alt="Kỷ niệm 1" />
+            <figcaption class="film-caption">01 · Kỷ niệm</figcaption>
+          </figure>
+          <figure class="film-frame">
+            <img src="anh2.jpeg" alt="Kỷ niệm 2" />
+            <figcaption class="film-caption">02 · Kỷ niệm</figcaption>
+          </figure>
+          <figure class="film-frame">
+            <img src="anh3.jpeg" alt="Kỷ niệm 3" />
+            <figcaption class="film-caption">03 · Kỷ niệm</figcaption>
+          </figure>
+          <figure class="film-frame">
+            <img src="anh4.jpeg" alt="Kỷ niệm 4" />
+            <figcaption class="film-caption">04 · Kỷ niệm</figcaption>
+          </figure>
+          <figure class="film-frame">
+            <img src="anh5.jpeg" alt="Kỷ niệm 5" />
+            <figcaption class="film-caption">05 · Kỷ niệm</figcaption>
+          </figure>
+          <figure class="film-frame">
+            <img src="anh6.jpeg" alt="Kỷ niệm 6" />
+            <figcaption class="film-caption">06 · Kỷ niệm</figcaption>
+          </figure>
+          <figure class="film-frame">
+            <img src="anh7.jpeg" alt="Kỷ niệm 7" />
+            <figcaption class="film-caption">07 · Kỷ niệm</figcaption>
+          </figure>
+          <figure class="film-frame">
+            <img src="anh8.heic" alt="Kỷ niệm 8" />
+            <figcaption class="film-caption">08 · Kỷ niệm</figcaption>
+          </figure>
+          <figure class="film-frame">
+            <img src="anh9.jpeg" alt="Kỷ niệm 9" />
+            <figcaption class="film-caption">09 · Kỷ niệm</figcaption>
+          </figure>
+          <figure class="film-frame">
+            <img src="anh10.jpeg" alt="Kỷ niệm 10" />
+            <figcaption class="film-caption">10 · Chào 2027</figcaption>
+          </figure>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <audio id="bgMusic" src="nhac.m4a" loop preload="auto"></audio>
+  <button id="musicBtn" type="button" onclick="toggleMusic()">🎵 Bật nhạc</button>
+
+  <script>
+    const bgMusic = document.getElementById('bgMusic');
+    const musicBtn = document.getElementById('musicBtn');
+    const feedback = document.getElementById('feedback');
+
+    function startMusicSafely() {
+      bgMusic.play().then(() => {
+        musicBtn.textContent = '⏸ Tắt nhạc';
+      }).catch(() => {});
+    }
+
+    function toggleMusic() {
+      if (bgMusic.paused) {
+        startMusicSafely();
+      } else {
+        bgMusic.pause();
+        musicBtn.textContent = '🎵 Bật nhạc';
+      }
+    }
+
+    function checkAnswer(status) {
+      startMusicSafely();
+      if (status !== 'right') {
+        feedback.textContent = 'Vãi lậy, làm được việc không đấy????';
+        return;
+      }
+      feedback.textContent = 'Ui giỏi thía, sóc yêu đợi mở khoá nhó';
+      setTimeout(() => {
+        document.getElementById('quizSection').classList.add('hidden');
+        document.getElementById('letterSection').classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }, 650);
+    }
+  </script>
+</body>
+</html>
